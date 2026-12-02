@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>راهنمای پروژهٔ شیرین‌حساب</title>
+<style>
+:root{
+  --bg:#FBF7FF; --panel:#FFFFFF; --ink:#2B2340; --muted:#6B6380;
+  --accent:#FF6FA5; --accent2:#4FD1C5; --border:#EDE6FA; --code-bg:#F3EEFC;
+  --warn-bg:#FFF4E5; --warn-bd:#FFD58A; --ok-bg:#EAFBF3; --ok-bd:#8CE6BE;
+}
+[data-theme="dark"]{
+  --bg:#191324; --panel:#241C35; --ink:#F1ECFF; --muted:#A79BC9;
+  --accent:#FF8FBB; --accent2:#5FE3D6; --border:#362A4C; --code-bg:#2E2444;
+  --warn-bg:#3A2E1A; --warn-bd:#8A6A2A; --ok-bg:#15332A; --ok-bd:#2E7A58;
+}
+*{box-sizing:border-box;}
+body{margin:0; font-family:"Vazirmatn","Segoe UI",Tahoma,sans-serif; background:var(--bg); color:var(--ink);}
+a{color:var(--accent);}
+.layout{display:flex; min-height:100vh;}
+nav.sidebar{
+  width:280px; flex-shrink:0; background:var(--panel); border-left:1px solid var(--border);
+  padding:22px 16px; position:sticky; top:0; height:100vh; overflow-y:auto;
+}
+nav.sidebar h1{font-size:1.1rem; margin:0 0 4px;}
+nav.sidebar .ver{color:var(--muted); font-size:.8rem; margin-bottom:18px; display:block;}
+nav.sidebar ul{list-style:none; padding:0; margin:0 0 6px;}
+nav.sidebar li a{
+  display:block; padding:9px 12px; border-radius:10px; text-decoration:none; color:var(--ink);
+  font-size:.92rem; margin-bottom:2px;
+}
+nav.sidebar li a:hover{background:var(--code-bg);}
+nav.sidebar li a.active{background:var(--accent); color:#fff;}
+nav.sidebar .group-label{font-size:.75rem; color:var(--muted); margin:16px 0 4px 8px;}
+.theme-btn{
+  margin-top:18px; width:100%; padding:10px; border-radius:10px; border:1px solid var(--border);
+  background:var(--code-bg); color:var(--ink); cursor:pointer; font-family:inherit; font-size:.9rem;
+}
+main{flex:1; padding:40px 48px; max-width:880px;}
+section{margin-bottom:52px; scroll-margin-top:20px;}
+h2{font-size:1.5rem; border-bottom:2px solid var(--border); padding-bottom:10px;}
+h3{font-size:1.15rem; color:var(--accent); margin-top:28px;}
+p, li{line-height:1.9;}
+code, pre{font-family:"Cascadia Code","Courier New",monospace; direction:ltr; text-align:left;}
+pre{
+  background:var(--code-bg); padding:14px 16px; border-radius:12px; overflow-x:auto;
+  border:1px solid var(--border); font-size:.87rem; line-height:1.6;
+}
+code.inline{background:var(--code-bg); padding:2px 7px; border-radius:6px; font-size:.88em;}
+.box{border-radius:12px; padding:14px 18px; margin:16px 0; border:1px solid;}
+.box.warn{background:var(--warn-bg); border-color:var(--warn-bd);}
+.box.ok{background:var(--ok-bg); border-color:var(--ok-bd);}
+table{border-collapse:collapse; width:100%; margin:14px 0;}
+th, td{border:1px solid var(--border); padding:8px 12px; text-align:right; font-size:.92rem;}
+th{background:var(--code-bg);}
+.step{border:1px solid var(--border); border-radius:14px; padding:16px 18px; margin:14px 0; background:var(--panel);}
+.step h4{margin:0 0 8px; color:var(--accent2);}
+footer{color:var(--muted); font-size:.85rem; padding-top:20px; border-top:1px solid var(--border);}
+.badge{display:inline-block; background:var(--accent); color:#fff; font-size:.72rem; padding:2px 9px; border-radius:20px; margin-right:6px;}
+@media (max-width:860px){
+  .layout{flex-direction:column;}
+  nav.sidebar{width:100%; height:auto; position:relative; border-left:none; border-bottom:1px solid var(--border);}
+  main{padding:24px;}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="sidebar">
+  <h1>📘 راهنمای شیرین‌حساب</h1>
+  <span class="ver">ساخت APK از طریق GitHub Actions — بدون نصب Android Studio</span>
+  <ul id="navList">
+    <li><a href="#intro">۱. معرفی پروژه</a></li>
+    <li><a href="#howitworks">۲. روش کار به‌طور خلاصه</a></li>
+    <li><a href="#repo">۳. ساخت ریپو و پوش‌کردن کد</a></li>
+    <li><a href="#actions">۴. فعال‌سازی و اجرای GitHub Actions</a></li>
+    <li><a href="#download">۵. دانلود و نصب APK</a></li>
+    <li><a href="#private">۶. اگر ریپو خصوصی بود</a></li>
+    <li><a href="#signed">۷. گرفتن APK امضاشده (Release واقعی)</a></li>
+    <li><a href="#troubleshoot">۸. رفع اشکال رایج Actions</a></li>
+    <li><a href="#customize">۹. سفارشی‌سازی بازی</a></li>
+    <li><a href="#faq">۱۰. سوالات متداول</a></li>
+    <li><a href="#appendix">۱۱. ضمیمه: روش جایگزین با Android Studio</a></li>
+  </ul>
+  <button class="theme-btn" id="themeBtn">🌙 حالت تاریک</button>
+</nav>
+
+<main>
+
+<section id="intro">
+  <h2>۱. معرفی پروژه</h2>
+  <p>شیرین‌حساب یک بازی پازل اندرویدی با <strong>Kotlin</strong> و <strong>Jetpack Compose</strong> است. خانه‌ها را می‌کشی تا دنباله‌ای ۵تایی به شکل «عدد، عملگر، عدد، مساوی، عدد» بسازی که از نظر ریاضی درست باشد (مثل ۹ − ۴ = ۵)؛ با درست‌شدنش آن خانه‌ها ناپدید می‌شوند و خانه‌های تازه از بالا می‌ریزند — دقیقاً منطق کندی‌کراش، با معادله به‌جای رنگ.</p>
+  <div class="box ok">
+    <strong>این نسخهٔ راهنما مخصوص حالتی است که نمی‌خواهی Android Studio را نصب کنی.</strong> به‌جایش، خودِ گیت‌هاب (با سرویس رایگان GitHub Actions) پروژه را برایت کامپایل می‌کند و یک فایل APK آمادهٔ نصب تحویل می‌دهد. تمام کاری که خودت باید بکنی، چند دستور <code class="inline">git</code> است.
+  </div>
+</section>
+
+<section id="howitworks">
+  <h2>۲. روش کار به‌طور خلاصه</h2>
+  <ol>
+    <li>کد پروژه را در یک ریپوی گیت‌هاب (عمومی یا خصوصی) پوش می‌کنی.</li>
+    <li>یک فایل آماده به اسم <code class="inline">.github/workflows/android-build.yml</code> از قبل داخل پروژه هست؛ گیت‌هاب با دیدن همین فایل، خودش بعد از هر پوش، یک کامپیوتر مجازیِ موقت روشن می‌کند، Kotlin و Gradle را رویش نصب می‌کند، پروژه را می‌سازد و یک فایل APK تولید می‌کند.</li>
+    <li>از تب <strong>Actions</strong> در صفحهٔ ریپو، همان APK را دانلود و روی گوشی نصب می‌کنی.</li>
+  </ol>
+  <p>این یعنی هیچ‌وقت لازم نیست Android SDK، Gradle، یا هر ابزار سنگین دیگری را روی لپ‌تاپ خودت نصب کنی — همه‌چیز روی سرورهای گیت‌هاب اجرا می‌شود و <strong>رایگان</strong> است (برای ریپوی عمومی، نامحدود؛ برای ریپوی خصوصی، سهمیهٔ رایگان ماهانه دارد که در بخش ۶ توضیح داده شده).</p>
+</section>
+
+<section id="repo">
+  <h2>۳. ساخت ریپو و پوش‌کردن کد</h2>
+  <div class="step">
+    <h4>گام ۱ — یک ریپوی خالی در گیت‌هاب بساز</h4>
+    <p>وارد GitHub شو → <code class="inline">New repository</code> → اسمی مثل <code class="inline">math-candy-match</code> بگذار → گزینهٔ <strong>Public</strong> را انتخاب کن (یا Private، طبق بخش ۶) → چیزی مثل README یا gitignore اضافه نکن (خودمان داریم) → <code class="inline">Create repository</code>.</p>
+  </div>
+  <div class="step">
+    <h4>گام ۲ — از پوشهٔ پروژه (همین فایل زیپ که از اینجا گرفتی، باز و اکسترکت‌شده) این دستورها را بزن</h4>
+    <pre>cd MathCandyMatch
+git init
+git add .
+git commit -m "نسخهٔ اولیهٔ شیرین‌حساب"
+git branch -M main
+git remote add origin https://github.com/USERNAME/math-candy-match.git
+git push -u origin main</pre>
+    <p><code class="inline">USERNAME</code> و <code class="inline">math-candy-match</code> را با نام کاربری و اسم ریپوی خودت عوض کن. اگر گیت‌هاب رمز عبور خواست، از <em>Personal Access Token</em> به‌جای رمز حساب استفاده کن (در <code class="inline">Settings → Developer settings → Personal access tokens</code> می‌سازیش).</p>
+  </div>
+</section>
+
+<section id="actions">
+  <h2>۴. فعال‌سازی و اجرای GitHub Actions</h2>
+  <div class="box ok">خبر خوب: به‌محض پوش‌کردن کد در گام قبل، چون فایل <code class="inline">.github/workflows/android-build.yml</code> همراه پروژه بود، بیلد <strong>خودش شروع می‌شود</strong>. نیازی به کار دستی اضافه نیست.</div>
+  <ol>
+    <li>در صفحهٔ ریپو روی تب <strong>Actions</strong> بزن.</li>
+    <li>باید یک اجرا با عنوان «ساخت APK» ببینی که در حال اجراست (دایرهٔ زرد در حال چرخش) یا تمام‌شده (✔ سبز).</li>
+    <li>اگر چیزی ندیدی یا اولین‌بار است، روی لینک <strong>«I understand my workflows, go ahead and enable them»</strong> بزن (گیت‌هاب گاهی برای ریپوهای تازه این تأیید را می‌خواهد).</li>
+    <li>برای اجرای دستی بدون پوش جدید: در همان تب Actions، روی وورک‌فلوی «ساخت APK» از لیست سمت چپ بزن، بعد دکمهٔ <strong>Run workflow</strong> بالا سمت راست پنل را بزن.</li>
+  </ol>
+  <p>یک اجرای کامل معمولاً <strong>۲ تا ۴ دقیقه</strong> طول می‌کشد (بار اول کمی بیشتر، چون وابستگی‌ها دانلود می‌شوند).</p>
+</section>
+
+<section id="download">
+  <h2>۵. دانلود و نصب APK</h2>
+  <div class="step">
+    <h4>گام ۱ — دانلود از Artifacts</h4>
+    <p>روی همان اجرای تمام‌شده (✔ سبز) در تب Actions کلیک کن. پایین صفحه، بخش <strong>Artifacts</strong> دو فایل نشانت می‌دهد:</p>
+    <table>
+      <tr><th>نام</th><th>توضیح</th></tr>
+      <tr><td><code class="inline">math-candy-debug-apk</code></td><td>مستقیم روی گوشی نصب می‌شود؛ برای تست شخصی کافی است</td></tr>
+      <tr><td><code class="inline">math-candy-release-apk-unsigned</code></td><td>نسخهٔ بهینه‌ترِ بدون امضا؛ برای نصب مستقیم باید امضا شود (بخش ۷)</td></tr>
+    </table>
+    <p>روی <code class="inline">math-candy-debug-apk</code> بزن تا یک فایل zip دانلود شود؛ داخلش همان <code class="inline">app-debug.apk</code> است.</p>
+  </div>
+  <div class="step">
+    <h4>گام ۲ — انتقال به گوشی و نصب</h4>
+    <p>فایل APK را (با کابل، ایمیل، تلگرام به خودت، یا گوگل‌درایو) به گوشی بفرست. روی فایل در گوشی بزن تا نصب شروع شود؛ اگر پیام «نصب از منابع ناشناس مسدود است» دیدی، گوشی خودش لینک می‌دهد که اجازه را برای همان برنامه (مثلاً «فایل‌ها») بدهی.</p>
+  </div>
+</section>
+
+<section id="private">
+  <h2>۶. اگر ریپو خصوصی بود</h2>
+  <p>GitHub Actions روی ریپوی خصوصی هم دقیقاً همین‌طور کار می‌کند — هیچ فرقی در تنظیمات یا این راهنما نیست. تنها تفاوت:</p>
+  <ul>
+    <li><strong>ریپوی عمومی (Public):</strong> دقیقهٔ اجرای Actions کاملاً رایگان و نامحدود است.</li>
+    <li><strong>ریپوی خصوصی (Private):</strong> حساب رایگان گیت‌هاب ماهانه ۲۰۰۰ دقیقه اجرا رایگان می‌دهد (برای یک بازی کوچک مثل این، هر بیلد ۲ تا ۴ دقیقه است؛ یعنی روزی چند بار هم پوش کنی، به این سقف نمی‌رسی).</li>
+  </ul>
+  <p>برای خصوصی‌کردن یک ریپوی موجود: <code class="inline">Settings → General → Danger Zone → Change repository visibility</code>.</p>
+</section>
+
+<section id="signed">
+  <h2>۷. گرفتن APK امضاشده (برای انتشار رسمی‌تر)</h2>
+  <p>نسخهٔ Debug برای نصب شخصی کاملاً کافی است. اگر بعداً خواستی نسخهٔ Release امضاشده هم خودکار در Actions ساخته شود (مثلاً برای گذاشتن در Google Play)، این مراحل اختیاری را انجام بده:</p>
+  <div class="step">
+    <h4>گام ۱ — ساخت کلید امضا (یک‌بار، روی هر سیستمی با JDK)</h4>
+    <pre>keytool -genkey -v -keystore mathcandy.keystore \
+  -alias mathcandy -keyalg RSA -keysize 2048 -validity 10000</pre>
+  </div>
+  <div class="step">
+    <h4>گام ۲ — کلید را به‌صورت امن به گیت‌هاب بده</h4>
+    <pre>base64 -w0 mathcandy.keystore > keystore.b64</pre>
+    <p>در ریپو برو به <code class="inline">Settings → Secrets and variables → Actions → New repository secret</code> و این مقادیر را اضافه کن:</p>
+    <table>
+      <tr><th>نام Secret</th><th>مقدار</th></tr>
+      <tr><td><code class="inline">KEYSTORE_BASE64</code></td><td>محتوای فایل <code class="inline">keystore.b64</code></td></tr>
+      <tr><td><code class="inline">KEYSTORE_PASSWORD</code></td><td>رمزی که هنگام ساخت keystore دادی</td></tr>
+      <tr><td><code class="inline">KEY_ALIAS</code></td><td><code class="inline">mathcandy</code></td></tr>
+      <tr><td><code class="inline">KEY_PASSWORD</code></td><td>همان رمز (یا رمز جدای alias، اگر موقع ساخت جدا دادی)</td></tr>
+    </table>
+  </div>
+  <div class="box warn">این بخش نیاز به اضافه‌کردن چند قدم امضا به فایل وورک‌فلو و به <code class="inline">app/build.gradle.kts</code> دارد (خواندن Secrets، دیکود base64، تنظیم <code class="inline">signingConfigs</code>). چون این یک قدم پیشرفته و اختیاری است و بستگی به این دارد که واقعاً قصد انتشار در Google Play داشته باشی یا نه، همین‌جا نگهش داشتیم — اگر خواستی همین حالا برایت آماده‌اش کنم، کافی است بگویی.</div>
+</section>
+
+<section id="troubleshoot">
+  <h2>۸. رفع اشکال رایج Actions</h2>
+
+  <h3>تب Actions چیزی نشان نمی‌دهد</h3>
+  <p>مطمئن شو واقعاً پوش موفق بوده (<code class="inline">git push</code> خطا نداد) و فایل <code class="inline">.github/workflows/android-build.yml</code> در شاخهٔ <code class="inline">main</code> وجود دارد. گاهی گیت‌هاب برای اولین وورک‌فلوی یک ریپو، یک تأیید دستی می‌خواهد (توضیح در بخش ۴).</p>
+
+  <h3>اجرا با ✗ قرمز شکست خورده</h3>
+  <p>روی همان اجرا کلیک کن، بعد روی مرحله‌ای که ✗ دارد (مثلاً «ساخت نسخهٔ Debug»)؛ پیام خطای کامل آنجا نشان داده می‌شود. رایج‌ترین دلیل‌ها:</p>
+  <ul>
+    <li><strong>خطای کامپایل Kotlin واقعی</strong> — اگر فایلی را دستی ویرایش کرده‌ای، شمارهٔ خط در پیام خطا را ببین.</li>
+    <li><strong>«SDK licenses not accepted»</strong> — به‌ندرت پیش می‌آید چون GitHub runner از قبل Android SDK آماده دارد؛ اگر دیدی، یک گام <code class="inline">yes | sdkmanager --licenses</code> قبل از بیلد در وورک‌فلو اضافه کن.</li>
+    <li><strong>Timeout یا کندی غیرعادی</strong> — معمولاً مشکل موقت سرورهای گیت‌هاب است؛ دوباره Run workflow را بزن.</li>
+  </ul>
+
+  <h3>Artifact دانلودشده روی گوشی نصب نمی‌شود</h3>
+  <p>مطمئن شو فایل zip دانلودی را باز (extract) کرده‌ای — گیت‌هاب artifact را همیشه به‌صورت zip می‌دهد، و خودِ zip قابل‌نصب نیست؛ باید <code class="inline">app-debug.apk</code> داخلش را بیرون بکشی.</p>
+
+  <h3>«INSTALL_FAILED_UPDATE_INCOMPATIBLE» هنگام نصب</h3>
+  <p>یعنی نسخهٔ قبلی با امضای متفاوت (مثلاً یک‌بار Debug و یک‌بار Release) روی گوشی نصب است. برنامهٔ قبلی را از گوشی پاک کن و دوباره نصب کن.</p>
+</section>
+
+<section id="customize">
+  <h2>۹. سفارشی‌سازی بازی</h2>
+  <p>بعد از هر تغییر در کد، فقط کافی است <code class="inline">git add . && git commit -m "..." && git push</code> بزنی؛ Actions خودش دوباره بیلد می‌گیرد و APK تازه را در Artifacts می‌گذارد.</p>
+  <h3>تغییر سرعتِ سخت‌تر شدن مراحل</h3>
+  <pre>// app/src/main/java/com/mathcandy/game/model/LevelConfig.kt
+val timeLimitMs = (32_000L - level * 900L).coerceAtLeast(14_000L)
+// عدد 900 را کمتر کن تا کاهش زمان آرام‌تر باشد</pre>
+  <h3>تغییر رنگ‌ها و تم</h3>
+  <p>پالت رنگی در <code class="inline">ui/theme/Color.kt</code> است؛ هر رنگ یک کد هگز ساده دارد.</p>
+  <h3>تغییر اندازهٔ جدول</h3>
+  <p>در همان <code class="inline">LevelConfig.kt</code>، مقادیر <code class="inline">gridCols</code> و <code class="inline">gridRows</code> را عوض کن.</p>
+  <h3>تغییر صداها</h3>
+  <p>همه در <code class="inline">audio/SoundManager.kt</code> با موج سینوسی ساخته می‌شوند؛ فرکانس (Hz) و مدت (ms) هر تابع را عوض کن.</p>
+</section>
+
+<section id="faq">
+  <h2>۱۰. سوالات متداول</h2>
+  <h3>چرا هر بار باید دانلود دستی کنم؛ نمی‌شود لینک ثابت داشت؟</h3>
+  <p>چرا، می‌شود: اگر به‌جای پوش ساده یک <strong>GitHub Release</strong> واقعی بسازی (تب Releases → Draft a new release → یک تگ مثل <code class="inline">v1.0</code> بزن → Publish release)، همان وورک‌فلو طبق تنظیمش خودکار APK را مستقیم به آن Release ضمیمه می‌کند و یک لینک دانلود ثابت و قابل‌اشتراک‌گذاری خواهی داشت.</p>
+  <h3>آیا این بازی به اینترنت نیاز دارد تا اجرا شود؟</h3>
+  <p>نه. فقط برای <em>ساختن</em> APK (در Actions) اینترنت لازم است؛ خودِ بازی روی گوشی کاملاً آفلاین کار می‌کند.</p>
+  <h3>آیا می‌توانم بعداً این پروژه را به Android Studio هم ببرم؟</h3>
+  <p>بله، کاملاً. کافی است ریپو را کلون کنی و در Android Studio باز کنی — بخش ۱۱ (ضمیمه) دقیقاً همین مسیر را توضیح می‌دهد، برای روزی که خواستی.</p>
+</section>
+
+<section id="appendix">
+  <h2>۱۱. ضمیمه: روش جایگزین با Android Studio (اختیاری)</h2>
+  <p>اگر یک روز به دیباگ بصری، Preview زنده‌ی Compose، یا پروفایلینگ نیاز داشتی، همین پروژه بدون هیچ تغییری در Android Studio هم باز می‌شود:</p>
+  <ol>
+    <li>ریپو را <code class="inline">git clone</code> کن.</li>
+    <li>در Android Studio: <code class="inline">Open</code> → پوشهٔ پروژه را انتخاب کن → صبر کن Gradle Sync تمام شود.</li>
+    <li>چون فایل باینری Gradle Wrapper در ریپو نیست (همان‌طور که در بخش روش CI توضیح داده شد)، یا بگذار خودِ Android Studio آن را بسازد، یا دستی بزن: <code class="inline">gradle wrapper --gradle-version 8.7</code> (نیاز به نصب Gradle روی سیستم دارد).</li>
+    <li>با دکمهٔ ▶ روی شبیه‌ساز یا گوشی وصل‌شده اجرا کن، یا از <code class="inline">Build → Build APK(s)</code> خروجی بگیر.</li>
+  </ol>
+  <div class="box warn">این مسیر همان چیزی است که قبلاً نصب Android Studio را می‌طلبید؛ روش اصلی این راهنما (بخش‌های ۱ تا ۸) برای زمانی است که دقیقاً می‌خواهی از این مسیر پرهیز کنی.</div>
+</section>
+
+<footer>
+  ساخته‌شده برای پروژهٔ شخصی شیرین‌حساب — هر بخشی از این راهنما را که لازم داری ویرایش کن.
+</footer>
+
+</main>
+</div>
+
+<script>
+const btn = document.getElementById('themeBtn');
+const root = document.documentElement;
+function applyTheme(t){
+  root.setAttribute('data-theme', t);
+  btn.textContent = t === 'dark' ? '☀️ حالت روشن' : '🌙 حالت تاریک';
+  try{ localStorage.setItem('manualTheme', t); }catch(e){}
+}
+let saved = 'light';
+try{ saved = localStorage.getItem('manualTheme') || 'light'; }catch(e){}
+applyTheme(saved);
+btn.addEventListener('click', ()=> applyTheme(root.getAttribute('data-theme')==='dark' ? 'light':'dark'));
+
+const links = document.querySelectorAll('#navList a');
+const sections = [...document.querySelectorAll('main section')];
+function onScroll(){
+  let current = sections[0];
+  for(const s of sections){ if(s.getBoundingClientRect().top <= 120) current = s; }
+  links.forEach(l=> l.classList.toggle('active', l.getAttribute('href') === '#'+current.id));
+}
+window.addEventListener('scroll', onScroll);
+onScroll();
+</script>
+</body>
+</html>

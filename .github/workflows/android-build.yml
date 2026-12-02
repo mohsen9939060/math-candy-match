@@ -1,0 +1,62 @@
+name: ساخت APK
+
+# این وورک‌فلو روی سرورهای خودِ گیت‌هاب اجرا می‌شود؛ نیازی به Android Studio یا
+# نصب هیچ‌چیزی روی سیستم خودت نیست. با هر پوش به main، یا با زدن دکمهٔ
+# «Run workflow» در تب Actions، خودش یک APK قابل‌نصب می‌سازد.
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch: {}
+  release:
+    types: [ created ]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: دریافت کد پروژه
+        uses: actions/checkout@v4
+
+      - name: نصب JDK ۱۷
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: نصب Gradle (بدون نیاز به فایل Wrapper در ریپو)
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: ساخت نسخهٔ Debug (قابل نصب مستقیم روی گوشی)
+        run: gradle assembleDebug --no-daemon
+
+      - name: ساخت نسخهٔ Release (بدون امضا)
+        run: gradle assembleRelease --no-daemon
+
+      - name: آپلود APK نسخهٔ Debug
+        uses: actions/upload-artifact@v4
+        with:
+          name: math-candy-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: آپلود APK نسخهٔ Release (بدون امضا)
+        uses: actions/upload-artifact@v4
+        with:
+          name: math-candy-release-apk-unsigned
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+
+      # اگر این ران روی یک Release واقعی گیت‌هاب اجرا شده باشد (یعنی یک تگ ساختی
+      # و از آن Release ساختی)، فایل APK دیباگ را هم مستقیم به همان Release ضمیمه می‌کند
+      # تا با یک لینک ثابت قابل دانلود باشد.
+      - name: ضمیمه‌کردن APK به ریلیز گیت‌هاب (فقط در رویداد release)
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/release/app-release-unsigned.apk
